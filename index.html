@@ -437,11 +437,14 @@
         const REDIRECT_URL = "https://hinduscript.com";
         const WA_URL = "https://api.whatsapp.com/send?text=" + encodeURIComponent(SHARE_MESSAGE);
 
-        let sharedCount = 0;
-        let clickTimestamp = 0;
-        let leftPage = false;       // true when user went to WhatsApp
-        let pendingShare = false;   // true after click, waiting for return
-        let returnHandled = false;  // prevent double count
+        // Storage Keys
+        const STORAGE_COUNT = "wa_share_count";
+        const STORAGE_PENDING = "wa_share_pending";
+        const STORAGE_TIME = "wa_click_time";
+
+        let sharedCount = parseInt(localStorage.getItem(STORAGE_COUNT) || "0");
+        let pendingShare = localStorage.getItem(STORAGE_PENDING) === "true";
+        let clickTimestamp = parseInt(localStorage.getItem(STORAGE_TIME) || "0");
 
         const joinBtn = document.getElementById('joinBtn');
         const btnText = document.getElementById('btnText');
@@ -455,6 +458,29 @@
 
         joinBtn.href = WA_URL;
 
+        // ===== ON PAGE LOAD: Check if user came back from WhatsApp =====
+        window.addEventListener('DOMContentLoaded', function () {
+            if (sharedCount > 0 || pendingShare) {
+                // Show widget if any progress exists
+                loadingWidget.classList.add('active');
+            }
+
+            if (pendingShare) {
+                // User clicked before, went to WhatsApp, and now page reloaded
+                // Check time gap to confirm they actually went out
+                const timeAway = Date.now() - clickTimestamp;
+                if (timeAway > 1200) {
+                    completeShare();
+                } else {
+                    // Too fast, reset pending
+                    pendingShare = false;
+                    localStorage.setItem(STORAGE_PENDING, "false");
+                }
+            }
+
+            updateUI();
+        });
+
         // 1. Click on Join group
         joinBtn.addEventListener('click', function (e) {
             if (sharedCount >= 5) {
@@ -467,9 +493,10 @@
             }
 
             pendingShare = true;
-            returnHandled = false;
-            leftPage = false;
             clickTimestamp = Date.now();
+
+            localStorage.setItem(STORAGE_PENDING, "true");
+            localStorage.setItem(STORAGE_TIME, clickTimestamp.toString());
 
             btnText.innerHTML = `<span class="share-count-text">Opening WhatsApp...</span>`;
             shareStatusBadge.classList.remove('show');
@@ -479,61 +506,45 @@
             loadingLabel.innerText = "Waiting for forward...";
         });
 
-        // 2. Detect page hidden = user left to WhatsApp
+        // 2. Visibility change (without page reload)
         document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'hidden') {
-                if (pendingShare) {
-                    leftPage = true;
-                }
-            } else if (document.visibilityState === 'visible') {
-                if (pendingShare && leftPage) {
-                    handleReturn();
+            if (document.visibilityState === 'visible' && pendingShare) {
+                const timeAway = Date.now() - clickTimestamp;
+                if (timeAway > 1200) {
+                    completeShare();
                 }
             }
         });
 
-        // 3. Detect blur = user left app
-        window.addEventListener('blur', function () {
-            if (pendingShare) {
-                leftPage = true;
-            }
-        });
-
-        // 4. Detect focus = user came back
+        // 3. Window focus (fallback)
         window.addEventListener('focus', function () {
-            if (pendingShare && leftPage) {
-                setTimeout(handleReturn, 300);
+            if (pendingShare) {
+                const timeAway = Date.now() - clickTimestamp;
+                if (timeAway > 1200) {
+                    setTimeout(completeShare, 300);
+                }
             }
         });
 
-        // 5. PageShow (for back-forward cache in mobile browsers)
-        window.addEventListener('pageshow', function () {
-            if (pendingShare && leftPage) {
-                setTimeout(handleReturn, 300);
+        // 4. pageshow (back-forward cache)
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted && pendingShare) {
+                const timeAway = Date.now() - clickTimestamp;
+                if (timeAway > 1200) {
+                    completeShare();
+                }
             }
         });
 
-        // Handle return from WhatsApp
-        function handleReturn() {
-            if (returnHandled) return; // prevent double count
+        // Complete the share (count it)
+        function completeShare() {
             if (!pendingShare) return;
-
-            // Check minimum time passed (user must have actually gone somewhere)
-            const timeAway = Date.now() - clickTimestamp;
-            if (timeAway < 1000) {
-                // Too fast, probably not actually shared
-                loadingLabel.innerText = "Please share on WhatsApp!";
-                btnText.innerHTML = `<span class="share-count-text">Join group</span>`;
-                pendingShare = false;
-                leftPage = false;
-                return;
-            }
-
-            returnHandled = true;
             pendingShare = false;
-            leftPage = false;
+            localStorage.setItem(STORAGE_PENDING, "false");
 
             sharedCount++;
+            localStorage.setItem(STORAGE_COUNT, sharedCount.toString());
+
             updateUI();
 
             // Show verified badge
@@ -558,9 +569,27 @@
             }
         }
 
+        // Update UI based on current state
         function updateUI() {
             btnProgress.style.width = (sharedCount / 5) * 100 + '%';
             loadFill.style.width = (sharedCount / 5) * 100 + '%';
+
+            if (sharedCount >= 5) {
+                btnText.innerHTML = `✓ 5/5 Share Done! Redirecting...`;
+                joinBtn.classList.add('success');
+                joinBtn.removeAttribute('href');
+                loadingLabel.innerText = "All shares done!";
+                remainingText.innerText = "0 shares remaining";
+                return;
+            }
+
+            if (sharedCount > 0) {
+                const left = 5 - sharedCount;
+                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/5 Share Done — Tap to share next</span>`;
+                joinBtn.href = WA_URL;
+                remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
+                loadingLabel.innerText = "Share more to join";
+            }
         }
     </script>
 
