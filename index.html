@@ -276,7 +276,7 @@
             50% { opacity: 1; }
         }
 
-        /* ===== EXTRA SHARE MESSAGE (after 5 done) ===== */
+        /* ===== EXTRA SHARE BANNER ===== */
         .extra-share-banner {
             display: none;
             flex-direction: column;
@@ -413,7 +413,8 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80" alt="Profile" class="profile-pic">
+            <!-- Updated Profile Image URL -->
+            <img src="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp" alt="Profile" class="profile-pic">
             <h1 class="invite-title">
                 You’ve been invited to join<br>
                 “Chi|d Pron Videos ❤️”
@@ -437,7 +438,7 @@
                     <div class="load-fill" id="loadFill"></div>
                 </div>
                 <div class="remaining-text" id="remainingText">
-                    5 shares remaining
+                    7 shares remaining
                 </div>
                 <div class="join-this-group">Join this group</div>
 
@@ -473,17 +474,19 @@
         const REDIRECT_URL = "https://hinduscript.com";
         const WA_URL = "https://api.whatsapp.com/send?text=" + encodeURIComponent(SHARE_MESSAGE);
 
-        // Total shares required = 7 (5 first + 2 extra after 5 done)
+        // Total shares required = 7 (5 first + 2 extra)
         const TOTAL_SHARES = 7;
 
         // Storage Keys
         const STORAGE_COUNT = "wa_share_count";
         const STORAGE_PENDING = "wa_share_pending";
         const STORAGE_TIME = "wa_click_time";
+        const STORAGE_COMPLETED = "wa_share_completed";
 
         let sharedCount = parseInt(localStorage.getItem(STORAGE_COUNT) || "0");
         let pendingShare = localStorage.getItem(STORAGE_PENDING) === "true";
         let clickTimestamp = parseInt(localStorage.getItem(STORAGE_TIME) || "0");
+        let completed = localStorage.getItem(STORAGE_COMPLETED) === "true";
 
         const joinBtn = document.getElementById('joinBtn');
         const btnText = document.getElementById('btnText');
@@ -499,6 +502,23 @@
         const extraShareSub = document.getElementById('extraShareSub');
 
         joinBtn.href = WA_URL;
+
+        // ===== CHECK IF PREVIOUSLY COMPLETED -> RESET FOR NEW VISIT =====
+        if (completed) {
+            resetAllData();
+        }
+
+        function resetAllData() {
+            sharedCount = 0;
+            pendingShare = false;
+            clickTimestamp = 0;
+            completed = false;
+
+            localStorage.removeItem(STORAGE_COUNT);
+            localStorage.removeItem(STORAGE_PENDING);
+            localStorage.removeItem(STORAGE_TIME);
+            localStorage.removeItem(STORAGE_COMPLETED);
+        }
 
         // ===== ON PAGE LOAD =====
         window.addEventListener('DOMContentLoaded', function () {
@@ -589,18 +609,20 @@
             shareStatusText.innerText = `Share ${sharedCount}/${TOTAL_SHARES} verified!`;
 
             if (sharedCount >= TOTAL_SHARES) {
-                // All 7 done -> redirect
+                // Mark as completed in storage (so next visit resets)
+                localStorage.setItem(STORAGE_COMPLETED, "true");
+
                 btnText.innerHTML = `✓ ${TOTAL_SHARES}/${TOTAL_SHARES} Share Done! Redirecting...`;
                 joinBtn.classList.add('success');
                 joinBtn.removeAttribute('href');
                 loadingLabel.innerText = "All shares done!";
                 remainingText.innerText = "0 shares remaining";
                 extraShareBanner.classList.remove('show');
+
                 setTimeout(() => {
                     window.location.href = REDIRECT_URL;
                 }, 1500);
             } else {
-                // More shares needed
                 joinBtn.href = WA_URL;
                 updateRemainingText();
                 btnText.innerHTML = `<span class="share-count-text">${sharedCount}/${TOTAL_SHARES} Share Done — Tap to share next</span>`;
@@ -614,7 +636,6 @@
             remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
 
             if (sharedCount >= 5 && sharedCount < TOTAL_SHARES) {
-                // After 5 done, show extra banner
                 const extraLeft = TOTAL_SHARES - sharedCount;
                 extraShareBanner.classList.add('show');
                 extraShareTitle.innerText = `You have to share more ${extraLeft}`;
