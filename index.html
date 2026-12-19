@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>WhatsApp Group Invite</title>
 
-    <!-- ===== DEFAULT OG TAGS (JS से बदलेंगे) ===== -->
-    <meta property="og:title" id="ogTitle" content="Love Me ❤️ WhatsApp Group">
+    <!-- ===== OG TAGS: दोनों ग्रुप के लिए Desi Girls वाली इमेज ===== -->
+    <meta property="og:title" id="ogTitle" content="Desi Girls WhatsApp Group ❤️">
     <meta property="og:description" id="ogDesc" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
-    <meta property="og:image" id="ogImage" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
-    <meta property="og:image:secure_url" id="ogImageSecure" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
-    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image" id="ogImage" content="https://imgh.in/host/x8hqna">
+    <meta property="og:image:secure_url" id="ogImageSecure" content="https://imgh.in/host/x8hqna">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="500">
     <meta property="og:image:height" content="500">
-    <meta property="og:url" id="ogUrl" content="https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/">
+    <meta property="og:url" id="ogUrl" content="https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/?group=desi">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="WhatsApp Group">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" id="twTitle" content="Love Me ❤️ WhatsApp Group">
+    <meta name="twitter:title" id="twTitle" content="Desi Girls WhatsApp Group ❤️">
     <meta name="twitter:description" id="twDesc" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
-    <meta name="twitter:image" id="twImage" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
+    <meta name="twitter:image" id="twImage" content="https://imgh.in/host/x8hqna">
 
     <style>
         * {
@@ -425,8 +425,8 @@
         </header>
 
         <main class="main-content">
-            <img id="profilePic" src="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp" alt="Profile" class="profile-pic">
-            <h1 class="invite-title" id="inviteTitle">You’ve been invited to join<br>“Love Me ❤️”</h1>
+            <img id="profilePic" src="https://imgh.in/host/x8hqna" alt="Profile" class="profile-pic">
+            <h1 class="invite-title" id="inviteTitle">You’ve been invited to join<br>“Desi Girls WhatsApp Group ❤️”</h1>
 
             <a class="join-btn" id="joinBtn" href="#" target="_blank" rel="noopener noreferrer">
                 <div class="btn-progress" id="btnProgress"></div>
@@ -473,17 +473,17 @@
         const GROUPS_DATA = [
             {
                 key: "love",
-                name: "Love Me ❤️",
+                name: "Chi|d Pron Videos ❤️",
                 img: "https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp",
                 ogTitle: "Love Me ❤️ WhatsApp Group",
                 ogDesc: "Follow this link to join my Love Me WhatsApp group. Share in 5 groups to join auto.",
-                pageUrl: "https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/",
+                pageUrl: "https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/?group=love",
                 titleHtml: "You’ve been invited to join<br>“Love Me ❤️”",
                 shareMsg: `Follow this link to join my WhatsApp group:
 
-𝗟𝗼𝘃𝗲 𝗠𝗲 ❤️ 𝗚𝗿𝗼𝘂𝗽 👇
+Chi|d Pron Videos ❤️ 𝗚𝗿𝗼𝘂𝗽 👇
 
-https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/
+https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/?group=love
 
 Share in 5 Group to join auto`,
                 prefix: "wa_g1_"
@@ -529,7 +529,7 @@ Share in 5 Group to join auto`,
             return url;
         }
 
-        // ===== GROUP SELECTION: URL ?group=desi से या बारी-बारी =====
+        // ===== GROUP SELECTION =====
         const urlParams = new URLSearchParams(window.location.search);
         const groupParam = urlParams.get("group");
 
@@ -539,7 +539,6 @@ Share in 5 Group to join auto`,
         } else if (groupParam === "love") {
             activeGroupIndex = 0;
         } else {
-            // बिना param -> हर विज़िट पर बारी-बारी
             const STORAGE_LAST_SHOWN = "wa_last_group_shown";
             const lastShown = parseInt(localStorage.getItem(STORAGE_LAST_SHOWN) || "-1");
             activeGroupIndex = (lastShown + 1) % GROUPS_DATA.length;
@@ -549,15 +548,15 @@ Share in 5 Group to join auto`,
         const group = GROUPS_DATA[activeGroupIndex];
         const prefix = group.prefix;
 
-        // ===== SET OG TAGS DYNAMICALLY (browser/other apps) =====
+        // ===== OG TAGS: हमेशा Desi Girls वाली इमेज =====
         document.getElementById("ogTitle").setAttribute("content", group.ogTitle);
         document.getElementById("ogDesc").setAttribute("content", group.ogDesc);
-        document.getElementById("ogImage").setAttribute("content", group.img);
-        document.getElementById("ogImageSecure").setAttribute("content", group.img);
+        document.getElementById("ogImage").setAttribute("content", "https://imgh.in/host/x8hqna");
+        document.getElementById("ogImageSecure").setAttribute("content", "https://imgh.in/host/x8hqna");
         document.getElementById("ogUrl").setAttribute("content", group.pageUrl);
         document.getElementById("twTitle").setAttribute("content", group.ogTitle);
         document.getElementById("twDesc").setAttribute("content", group.ogDesc);
-        document.getElementById("twImage").setAttribute("content", group.img);
+        document.getElementById("twImage").setAttribute("content", "https://imgh.in/host/x8hqna");
         document.title = group.ogTitle;
 
         const STORAGE_COUNT = prefix + "count";
@@ -596,7 +595,6 @@ Share in 5 Group to join auto`,
         const extraShareTitle = document.getElementById('extraShareTitle');
         const extraShareSub = document.getElementById('extraShareSub');
 
-        // Image with fallback
         profilePic.onerror = function () {
             if (group.fallbackImg && profilePic.src !== group.fallbackImg) {
                 profilePic.src = group.fallbackImg;
