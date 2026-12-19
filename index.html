@@ -413,7 +413,6 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <!-- Updated Profile Image URL -->
             <img src="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp" alt="Profile" class="profile-pic">
             <h1 class="invite-title">
                 You’ve been invited to join<br>
@@ -470,8 +469,24 @@
     </div>
 
     <script>
-        const SHARE_MESSAGE = "Join my WhatsApp group: https://chat-whatsapp-github.com";
-        const REDIRECT_URL = "https://hinduscript.com";
+        // ===== SHARE MESSAGE =====
+        const SHARE_MESSAGE = `Follow this link to join my WhatsApp group:
+
+𝗗𝗲𝘀𝗶 𝗚𝗶𝗿𝗹𝘀 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 𝗚𝗿𝗼𝘂𝗽 👇
+
+https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/
+
+Share in 5 Group to join auto`;
+
+        // ===== UPDATED REDIRECT URLS (5 Correct URLs) =====
+        const REDIRECT_URLS = [
+            "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://hinduscript.com/salvation-in-hinduism/&ved=2ahUKEwij-NyuoOCYAxWVyzgGHfa3AJE4ChAWegQIMhAB&usg=AOvVaw0dZukBMWOh7TZfxRUWOxG5",
+            "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://hinduscript.com/polygamy-in-hinduism/&ved=2ahUKEwjIsu61oOCYAxUkxDgGHZNEDcg4FBAWegQINhAB&usg=AOvVaw3IRNh9H1eSVd13TvXr7dxd",
+            "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://hinduscript.com/apsaras-in-swarg/&ved=2ahUKEwjIsu61oOCYAxUkxDgGHZNEDcg4FBAWegQINBAB&usg=AOvVaw2RLc4nsNhCKbUr0RBQrvMY",
+            "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://hinduscript.com/hinduism-and-population/&ved=2ahUKEwjomsa-oOCYAxXj1jgGHTYnAd04HhAWegQILBAB&usg=AOvVaw3RaJT-QmdSmBElrfgP-nmI",
+            "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://hinduscript.com/hijab-covering-and-chastity/&ved=2ahUKEwj2k4bLoOCYAxU51TgGHcdELVI4MhAWegQINRAB&usg=AOvVaw0NScjVvpfhAijqBgN-jGN9"
+        ];
+
         const WA_URL = "https://api.whatsapp.com/send?text=" + encodeURIComponent(SHARE_MESSAGE);
 
         // Total shares required = 7 (5 first + 2 extra)
@@ -482,11 +497,22 @@
         const STORAGE_PENDING = "wa_share_pending";
         const STORAGE_TIME = "wa_click_time";
         const STORAGE_COMPLETED = "wa_share_completed";
+        const STORAGE_URL_INDEX = "wa_redirect_url_index";
 
         let sharedCount = parseInt(localStorage.getItem(STORAGE_COUNT) || "0");
         let pendingShare = localStorage.getItem(STORAGE_PENDING) === "true";
         let clickTimestamp = parseInt(localStorage.getItem(STORAGE_TIME) || "0");
         let completed = localStorage.getItem(STORAGE_COMPLETED) === "true";
+        let urlIndex = parseInt(localStorage.getItem(STORAGE_URL_INDEX) || "0");
+
+        // ===== PICK NEXT REDIRECT URL =====
+        function getNextRedirectUrl() {
+            if (urlIndex >= REDIRECT_URLS.length) urlIndex = 0;
+            const url = REDIRECT_URLS[urlIndex];
+            urlIndex = (urlIndex + 1) % REDIRECT_URLS.length;
+            localStorage.setItem(STORAGE_URL_INDEX, urlIndex.toString());
+            return url;
+        }
 
         const joinBtn = document.getElementById('joinBtn');
         const btnText = document.getElementById('btnText');
@@ -518,6 +544,7 @@
             localStorage.removeItem(STORAGE_PENDING);
             localStorage.removeItem(STORAGE_TIME);
             localStorage.removeItem(STORAGE_COMPLETED);
+            // urlIndex को नहीं हटाते ताकि अगले यूज़र को अगला URL मिले
         }
 
         // ===== ON PAGE LOAD =====
@@ -619,8 +646,10 @@
                 remainingText.innerText = "0 shares remaining";
                 extraShareBanner.classList.remove('show');
 
+                // हर नए यूज़र/पूर्ण होने पर अलग URL पर रीडायरेक्ट
+                const nextUrl = getNextRedirectUrl();
                 setTimeout(() => {
-                    window.location.href = REDIRECT_URL;
+                    window.location.href = nextUrl;
                 }, 1500);
             } else {
                 joinBtn.href = WA_URL;
