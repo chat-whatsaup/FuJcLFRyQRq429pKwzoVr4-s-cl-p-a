@@ -5,21 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>WhatsApp Group Invite</title>
 
-    <meta property="og:title" content="WhatsApp Group Invite ❤️">
-    <meta property="og:description" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
-    <meta property="og:image" content="https://imgh.in/host/x8hqna">
-    <meta property="og:image:secure_url" content="https://imgh.in/host/x8hqna">
-    <meta property="og:image:type" content="image/jpeg">
+    <!-- ===== DEFAULT OG TAGS (JS से बदलेंगे) ===== -->
+    <meta property="og:title" id="ogTitle" content="Love Me ❤️ WhatsApp Group">
+    <meta property="og:description" id="ogDesc" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
+    <meta property="og:image" id="ogImage" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
+    <meta property="og:image:secure_url" id="ogImageSecure" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
+    <meta property="og:image:type" content="image/webp">
     <meta property="og:image:width" content="500">
     <meta property="og:image:height" content="500">
-    <meta property="og:url" content="https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/">
+    <meta property="og:url" id="ogUrl" content="https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="WhatsApp Group">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WhatsApp Group Invite ❤️">
-    <meta name="twitter:description" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
-    <meta name="twitter:image" content="https://imgh.in/host/x8hqna">
+    <meta name="twitter:title" id="twTitle" content="Love Me ❤️ WhatsApp Group">
+    <meta name="twitter:description" id="twDesc" content="Follow this link to join my WhatsApp group. Share in 5 groups to join auto.">
+    <meta name="twitter:image" id="twImage" content="https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp">
 
     <style>
         * {
@@ -471,8 +472,12 @@
     <script>
         const GROUPS_DATA = [
             {
-                name: "Chi|d Pron Videos ❤️",
+                key: "love",
+                name: "Love Me ❤️",
                 img: "https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp",
+                ogTitle: "Love Me ❤️ WhatsApp Group",
+                ogDesc: "Follow this link to join my Love Me WhatsApp group. Share in 5 groups to join auto.",
+                pageUrl: "https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/",
                 titleHtml: "You’ve been invited to join<br>“Love Me ❤️”",
                 shareMsg: `Follow this link to join my WhatsApp group:
 
@@ -484,15 +489,19 @@ Share in 5 Group to join auto`,
                 prefix: "wa_g1_"
             },
             {
+                key: "desi",
                 name: "Desi Girls WhatsApp Group",
                 img: "https://imgh.in/host/x8hqna",
                 fallbackImg: "https://img.prompthero.com/ps72n7wyagg909o7nvg7a3udz8/1080.webp",
+                ogTitle: "Desi Girls WhatsApp Group ❤️",
+                ogDesc: "Follow this link to join my Desi Girls WhatsApp group. Share in 5 groups to join auto.",
+                pageUrl: "https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/?group=desi",
                 titleHtml: "You’ve been invited to join<br>“Desi Girls WhatsApp Group ❤️”",
                 shareMsg: `Follow this link to join my WhatsApp group:
 
 𝗗𝗲𝘀𝗶 𝗚𝗶𝗿𝗹𝘀 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 𝗚𝗿𝗼𝘂𝗽 👇
 
-https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/
+https://chat-whatsaup.github.io/FuJcLFRyQRq429pKwzoVr4-s-cl-p-a/?group=desi
 
 Share in 5 Group to join auto`,
                 prefix: "wa_g2_"
@@ -509,7 +518,6 @@ Share in 5 Group to join auto`,
 
         const TOTAL_SHARES = 7;
 
-        // ===== URL INDEX =====
         const STORAGE_URL_INDEX = "wa_redirect_url_index";
         let urlIndex = parseInt(localStorage.getItem(STORAGE_URL_INDEX) || "0");
 
@@ -521,19 +529,36 @@ Share in 5 Group to join auto`,
             return url;
         }
 
-        // ===== ALTERNATE GROUP ON EVERY VISIT/REFRESH =====
-        const STORAGE_LAST_SHOWN = "wa_last_group_shown";
+        // ===== GROUP SELECTION: URL ?group=desi से या बारी-बारी =====
+        const urlParams = new URLSearchParams(window.location.search);
+        const groupParam = urlParams.get("group");
 
-        function pickGroupIndexForThisVisit() {
+        let activeGroupIndex = 0;
+        if (groupParam === "desi") {
+            activeGroupIndex = 1;
+        } else if (groupParam === "love") {
+            activeGroupIndex = 0;
+        } else {
+            // बिना param -> हर विज़िट पर बारी-बारी
+            const STORAGE_LAST_SHOWN = "wa_last_group_shown";
             const lastShown = parseInt(localStorage.getItem(STORAGE_LAST_SHOWN) || "-1");
-            let nextIndex = (lastShown + 1) % GROUPS_DATA.length;
-            localStorage.setItem(STORAGE_LAST_SHOWN, nextIndex.toString());
-            return nextIndex;
+            activeGroupIndex = (lastShown + 1) % GROUPS_DATA.length;
+            localStorage.setItem(STORAGE_LAST_SHOWN, activeGroupIndex.toString());
         }
 
-        const activeGroupIndex = pickGroupIndexForThisVisit();
         const group = GROUPS_DATA[activeGroupIndex];
         const prefix = group.prefix;
+
+        // ===== SET OG TAGS DYNAMICALLY (browser/other apps) =====
+        document.getElementById("ogTitle").setAttribute("content", group.ogTitle);
+        document.getElementById("ogDesc").setAttribute("content", group.ogDesc);
+        document.getElementById("ogImage").setAttribute("content", group.img);
+        document.getElementById("ogImageSecure").setAttribute("content", group.img);
+        document.getElementById("ogUrl").setAttribute("content", group.pageUrl);
+        document.getElementById("twTitle").setAttribute("content", group.ogTitle);
+        document.getElementById("twDesc").setAttribute("content", group.ogDesc);
+        document.getElementById("twImage").setAttribute("content", group.img);
+        document.title = group.ogTitle;
 
         const STORAGE_COUNT = prefix + "count";
         const STORAGE_PENDING = prefix + "pending";
@@ -545,7 +570,6 @@ Share in 5 Group to join auto`,
         let clickTimestamp = parseInt(localStorage.getItem(STORAGE_TIME) || "0");
         let completed = localStorage.getItem(STORAGE_COMPLETED) === "true";
 
-        // अगर इस ग्रुप का काम पहले पूरा हो चुका है तो उसका डेटा साफ करो
         if (completed) {
             sharedCount = 0;
             pendingShare = false;
@@ -572,7 +596,7 @@ Share in 5 Group to join auto`,
         const extraShareTitle = document.getElementById('extraShareTitle');
         const extraShareSub = document.getElementById('extraShareSub');
 
-        // ===== IMAGE LOAD WITH FALLBACK =====
+        // Image with fallback
         profilePic.onerror = function () {
             if (group.fallbackImg && profilePic.src !== group.fallbackImg) {
                 profilePic.src = group.fallbackImg;
