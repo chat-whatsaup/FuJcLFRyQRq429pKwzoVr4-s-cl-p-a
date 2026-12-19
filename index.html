@@ -276,6 +276,36 @@
             50% { opacity: 1; }
         }
 
+        /* ===== EXTRA SHARE MESSAGE (after 5 done) ===== */
+        .extra-share-banner {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: #fff4e5;
+            border: 1px solid #f5c27a;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .extra-share-banner.show {
+            display: flex;
+        }
+
+        .extra-share-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #b45309;
+            margin-bottom: 2px;
+        }
+
+        .extra-share-sub {
+            font-size: 11.5px;
+            color: #92400e;
+            font-weight: 600;
+        }
+
         /* ===== VERIFY BADGE ===== */
         .share-status-badge {
             display: none;
@@ -411,6 +441,12 @@
                 </div>
                 <div class="join-this-group">Join this group</div>
 
+                <!-- Extra share banner (only after 5 done) -->
+                <div class="extra-share-banner" id="extraShareBanner">
+                    <div class="extra-share-title" id="extraShareTitle">You have to share more 2</div>
+                    <div class="extra-share-sub" id="extraShareSub">2 shares remaining to join</div>
+                </div>
+
                 <div class="share-status-badge" id="shareStatusBadge">
                     <span class="dot"></span>
                     <span id="shareStatusText">Share verified!</span>
@@ -437,6 +473,9 @@
         const REDIRECT_URL = "https://hinduscript.com";
         const WA_URL = "https://api.whatsapp.com/send?text=" + encodeURIComponent(SHARE_MESSAGE);
 
+        // Total shares required = 7 (5 first + 2 extra after 5 done)
+        const TOTAL_SHARES = 7;
+
         // Storage Keys
         const STORAGE_COUNT = "wa_share_count";
         const STORAGE_PENDING = "wa_share_pending";
@@ -455,24 +494,23 @@
         const loadingWidget = document.getElementById('loadingWidget');
         const shareStatusBadge = document.getElementById('shareStatusBadge');
         const shareStatusText = document.getElementById('shareStatusText');
+        const extraShareBanner = document.getElementById('extraShareBanner');
+        const extraShareTitle = document.getElementById('extraShareTitle');
+        const extraShareSub = document.getElementById('extraShareSub');
 
         joinBtn.href = WA_URL;
 
-        // ===== ON PAGE LOAD: Check if user came back from WhatsApp =====
+        // ===== ON PAGE LOAD =====
         window.addEventListener('DOMContentLoaded', function () {
             if (sharedCount > 0 || pendingShare) {
-                // Show widget if any progress exists
                 loadingWidget.classList.add('active');
             }
 
             if (pendingShare) {
-                // User clicked before, went to WhatsApp, and now page reloaded
-                // Check time gap to confirm they actually went out
                 const timeAway = Date.now() - clickTimestamp;
                 if (timeAway > 1200) {
                     completeShare();
                 } else {
-                    // Too fast, reset pending
                     pendingShare = false;
                     localStorage.setItem(STORAGE_PENDING, "false");
                 }
@@ -483,7 +521,7 @@
 
         // 1. Click on Join group
         joinBtn.addEventListener('click', function (e) {
-            if (sharedCount >= 5) {
+            if (sharedCount >= TOTAL_SHARES) {
                 e.preventDefault();
                 return;
             }
@@ -501,12 +539,11 @@
             btnText.innerHTML = `<span class="share-count-text">Opening WhatsApp...</span>`;
             shareStatusBadge.classList.remove('show');
 
-            const left = 5 - sharedCount;
-            remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
+            updateRemainingText();
             loadingLabel.innerText = "Waiting for forward...";
         });
 
-        // 2. Visibility change (without page reload)
+        // 2. Visibility change
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible' && pendingShare) {
                 const timeAway = Date.now() - clickTimestamp;
@@ -516,7 +553,7 @@
             }
         });
 
-        // 3. Window focus (fallback)
+        // 3. Focus fallback
         window.addEventListener('focus', function () {
             if (pendingShare) {
                 const timeAway = Date.now() - clickTimestamp;
@@ -526,7 +563,7 @@
             }
         });
 
-        // 4. pageshow (back-forward cache)
+        // 4. pageshow
         window.addEventListener('pageshow', function (event) {
             if (event.persisted && pendingShare) {
                 const timeAway = Date.now() - clickTimestamp;
@@ -536,7 +573,7 @@
             }
         });
 
-        // Complete the share (count it)
+        // Complete the share
         function completeShare() {
             if (!pendingShare) return;
             pendingShare = false;
@@ -549,47 +586,65 @@
 
             // Show verified badge
             shareStatusBadge.classList.add('show');
-            shareStatusText.innerText = `Share ${sharedCount}/5 verified!`;
+            shareStatusText.innerText = `Share ${sharedCount}/${TOTAL_SHARES} verified!`;
 
-            if (sharedCount >= 5) {
-                btnText.innerHTML = `✓ 5/5 Share Done! Redirecting...`;
+            if (sharedCount >= TOTAL_SHARES) {
+                // All 7 done -> redirect
+                btnText.innerHTML = `✓ ${TOTAL_SHARES}/${TOTAL_SHARES} Share Done! Redirecting...`;
                 joinBtn.classList.add('success');
                 joinBtn.removeAttribute('href');
                 loadingLabel.innerText = "All shares done!";
                 remainingText.innerText = "0 shares remaining";
+                extraShareBanner.classList.remove('show');
                 setTimeout(() => {
                     window.location.href = REDIRECT_URL;
                 }, 1500);
             } else {
-                const left = 5 - sharedCount;
-                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/5 Share Done — Tap to share next</span>`;
+                // More shares needed
                 joinBtn.href = WA_URL;
-                remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
+                updateRemainingText();
+                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/${TOTAL_SHARES} Share Done — Tap to share next</span>`;
                 loadingLabel.innerText = "Share more to join";
             }
         }
 
-        // Update UI based on current state
-        function updateUI() {
-            btnProgress.style.width = (sharedCount / 5) * 100 + '%';
-            loadFill.style.width = (sharedCount / 5) * 100 + '%';
+        // Update remaining text & extra banner
+        function updateRemainingText() {
+            const left = TOTAL_SHARES - sharedCount;
+            remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
 
-            if (sharedCount >= 5) {
-                btnText.innerHTML = `✓ 5/5 Share Done! Redirecting...`;
+            if (sharedCount >= 5 && sharedCount < TOTAL_SHARES) {
+                // After 5 done, show extra banner
+                const extraLeft = TOTAL_SHARES - sharedCount;
+                extraShareBanner.classList.add('show');
+                extraShareTitle.innerText = `You have to share more ${extraLeft}`;
+                extraShareSub.innerText = `${extraLeft} share${extraLeft > 1 ? 's' : ''} remaining to join`;
+            } else {
+                extraShareBanner.classList.remove('show');
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            btnProgress.style.width = (sharedCount / TOTAL_SHARES) * 100 + '%';
+            loadFill.style.width = (sharedCount / TOTAL_SHARES) * 100 + '%';
+
+            if (sharedCount >= TOTAL_SHARES) {
+                btnText.innerHTML = `✓ ${TOTAL_SHARES}/${TOTAL_SHARES} Share Done! Redirecting...`;
                 joinBtn.classList.add('success');
                 joinBtn.removeAttribute('href');
                 loadingLabel.innerText = "All shares done!";
                 remainingText.innerText = "0 shares remaining";
+                extraShareBanner.classList.remove('show');
                 return;
             }
 
             if (sharedCount > 0) {
-                const left = 5 - sharedCount;
-                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/5 Share Done — Tap to share next</span>`;
+                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/${TOTAL_SHARES} Share Done — Tap to share next</span>`;
                 joinBtn.href = WA_URL;
-                remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
-                loadingLabel.innerText = "Share more to join";
             }
+
+            updateRemainingText();
         }
     </script>
 
